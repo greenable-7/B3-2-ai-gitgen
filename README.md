@@ -1,0 +1,86 @@
+# ai-gitgen : AI 커밋/PR 초안 생성기
+`git status`, `git diff` 결과를 AI에게 보내 커밋 메시지와 PR 초안을 터미널에 출력합니다. (코드생성 AI의 도움을 받아 작성)
+
+## 1. 폴더 구조
+```
+ai-gitgen/
+├── main.py         # CLI 옵션, 실행 흐름, 오류 처리
+├── git_utils.py    # git 수집, safe-mode
+├── prompt.py       # 프롬프트 구성
+├── ai_client.py    # AI API 호출
+├── formatter.py    # 길이/형식 규칙, 출력 구획
+├── .gitignore
+├── README.md
+└── docs/           # 학습·평가 문서, docs/code는 파일별 설명
+```
+
+## 2. 설치
+- Python 3.10 이상, Git
+- 외부 라이브러리 없음 (`pip install` 불필요)
+
+## 3. 환경변수 설정
+`AI_BASE_URL`은 코디세이 API 콘솔 **문서 탭**의 주소, `AI_API_KEY`는 **Anthropic** 방식으로 발급한 키입니다.
+
+Git Bash / macOS / Linux
+```bash
+export AI_BASE_URL="문서 탭의 주소"
+read -s AI_API_KEY && export AI_API_KEY   # 키를 붙여넣고 Enter (화면에 안 보임)
+```
+Windows PowerShell
+```powershell
+$env:AI_BASE_URL="문서 탭의 주소"
+$env:AI_API_KEY="발급받은 키"
+```
+
+## 4. 실행
+**변경이 있는 Git 프로젝트의 루트**에서 실행합니다. 새 파일은 `git add` 해야 내용이 diff에 포함됩니다.
+```bash
+python3 /경로/ai-gitgen/main.py commit
+python3 /경로/ai-gitgen/main.py pr --reason "나눗셈 오류를 막기 위해"
+python3 /경로/ai-gitgen/main.py commit --safe-mode
+```
+
+| 옵션 | 기본값 | 설명 |
+|---|---|---|
+| `--model` | claude-haiku-4 | 사용할 모델 |
+| `--temperature` | 0.3 | 낮을수록 일정, 높을수록 다양 |
+| `--max-tokens` | 600 | 답변 최대 길이(토큰) |
+| `--reason` | 없음 | 변경 이유 (PR의 Why에 반영) |
+| `--safe-mode` | 꺼짐 | 민감정보 마스킹 + diff 200줄 제한 |
+
+## 5. 출력 예시
+아래는 형식 예시입니다. 실제 문구는 실행할 때마다 다를 수 있습니다.
+```
+--- Commit Message ---
+feat: 나눗셈 함수 추가
+
+- calc.py에 divide 함수 추가
+- 0으로 나누는 경우 None 반환
+----------------------------------------
+```
+```
+--- PR Title ---
+feat: 나눗셈 함수 추가
+
+--- PR Body ---
+## Why
+- 0으로 나눌 때 프로그램이 멈추는 것을 막기 위해
+
+## What
+- calc.py에 divide 함수 추가
+
+## How to Test
+- divide(1, 0)을 실행해 None이 나오는지 확인
+----------------------------------------
+```
+
+## 6. 형식 규칙 (후처리 방식)
+- 커밋 제목 최대 72자(프롬프트에서는 50자 권장), PR 제목 최대 80자. 넘으면 잘라서 `...` 표시
+- PR 본문은 Why / What / How to Test 필수. 빈 섹션은 `- (직접 작성 필요)`
+- 재생성하지 않으므로 실행 1회당 API 호출 1회
+
+## 7. 주의사항
+- diff에는 키, 이메일 등이 섞일 수 있으니 `--safe-mode`를 권장합니다. 마스킹은 정해진 패턴만 가리므로 완전하지 않습니다.
+- 코디세이에 보낸 프롬프트와 응답은 콘텐츠 이력으로 저장되어 기관 운영자가 볼 수 있습니다.
+- 호출은 월 토큰 한도에서 차감됩니다.
+- 결과는 초안입니다. 검토한 뒤 사용하세요. 이 도구는 commit, push, PR 생성을 하지 않습니다.
