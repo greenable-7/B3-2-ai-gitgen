@@ -1,4 +1,4 @@
-# git_utils.py : Git 수집
+# git_collector.py : Git 수집
 | 함수 | 입력 → 출력 | 설명 |
 |---|---|---|
 | `run_git(*args)` | git 인자 → 출력 문자열 | `check=True`라 git이 실패하면 오류 발생. `core.quotepath=false`는 한글 파일명이 깨지지 않게 합니다. |

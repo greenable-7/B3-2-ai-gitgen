@@ -4,14 +4,14 @@
 ## 1. 폴더 구조
 ```
 ai-gitgen/
-├── main.py         # CLI 옵션, 실행 흐름, 오류 처리
-├── git_utils.py    # git 수집, safe-mode
-├── prompt.py       # 프롬프트 구성
-├── ai_client.py    # AI API 호출
-├── formatter.py    # 길이/형식 규칙, 출력 구획
+├── main.py           # CLI 옵션, 실행 흐름, 오류 처리
+├── git_collector.py  # git 수집, safe-mode
+├── prompt.py         # 프롬프트 구성
+├── ai_client.py      # AI API 호출
+├── formatter.py      # 길이/형식 규칙, 출력 구획
 ├── .gitignore
 ├── README.md
-└── docs/           # 학습·평가 문서, docs/code는 파일별 설명
+└── docs/             # 학습·평가 문서, docs/code는 파일별 설명
 ```
 
 ## 2. 설치
