@@ -6,8 +6,8 @@ import urllib.error
 from functools import wraps
 from ai_client import DEFAULT_MODEL, call_ai
 from formatter import format_commit, format_pr
-from git_utils  import collect_changes, apply_safe_mode
-from prompt     import build_messages
+from git_collector import collect_changes, apply_safe_mode
+from prompt        import build_messages
 
 # 모든 오류를 한곳에서 받아 원인을 출력하고 종료
 def handle_errors(func):
