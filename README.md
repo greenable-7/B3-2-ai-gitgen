@@ -32,7 +32,23 @@ $env:AI_BASE_URL="문서 탭의 주소"
 $env:AI_API_KEY="발급받은 키"
 ```
 
+
+## 3-1. .env 파일로 설정하기 (권장)
+설정을 파일 한 곳에 모아 둡니다. 키나 주소를 바꿀 때 코드를 고치지 않고 이 파일만 고치면 됩니다.
+
+```bash
+cp .env.example .env
+```
+`.env`를 열어 `AI_API_KEY=` 뒤에 키를 붙여넣고 저장합니다. (`=` 양옆에 띄어쓰기와 따옴표를 넣지 않습니다.)
+```bash
+set -a; source .env; set +a
+```
+- `.env`는 `.gitignore`에 있어 GitHub에 올라가지 않습니다. 올라가는 것은 키가 빈 `.env.example`뿐입니다.
+- 터미널을 새로 열면 `source` 명령을 다시 실행합니다.
+- 공용 PC에서는 키가 파일에 남지 않도록 `.env` 대신 위 3장의 `read -s` 방식을 사용합니다.
+
 ## 4. 실행
+
 **변경이 있는 Git 프로젝트의 루트**에서 실행합니다. 새 파일은 `git add` 해야 내용이 diff에 포함됩니다.
 ```bash
 python3 /경로/ai-gitgen/main.py commit
