@@ -100,3 +100,49 @@ feat: 나눗셈 함수 추가
 - 코디세이에 보낸 프롬프트와 응답은 콘텐츠 이력으로 저장되어 기관 운영자가 볼 수 있습니다.
 - 호출은 월 토큰 한도에서 차감됩니다.
 - 결과는 초안입니다. 검토한 뒤 사용하세요. 이 도구는 commit, push, PR 생성을 하지 않습니다.
+
+## 8. 시연 방법 (커밋 메시지 생성)
+시연용 한 줄을 README에 잠깐 추가해 변경을 만들고, 끝나면 `git restore`로 원래대로 되돌립니다.
+
+### Windows 노트북 (WSL)
+```bash
+cd ~/ai-gitgen
+set -a; source .env; set +a
+echo "시연용 한 줄" >> README.md
+python3 main.py commit
+git restore README.md
+```
+- `.env`가 없으면 3-1장대로 먼저 만듭니다.
+
+### 교육장 Mac (공용 PC)
+키가 파일과 명령 기록에 남지 않도록 `.env`를 만들지 않고 `read -s`로 입력합니다.
+```bash
+git clone https://github.com/greenable-7/B3-2-ai-gitgen.git
+cd B3-2-ai-gitgen
+unset HISTFILE
+export AI_BASE_URL=https://copa.codyssey.kr
+read -s AI_API_KEY
+export AI_API_KEY
+echo ${#AI_API_KEY}
+echo "시연용 한 줄" >> README.md
+python3 main.py commit
+git restore README.md
+```
+- `read -s` 다음에는 화면에 아무것도 보이지 않습니다. 그 상태에서 키 전체를 붙여넣고 Enter를 누릅니다.
+- `echo ${#AI_API_KEY}`는 키 내용 없이 글자 수만 보여줍니다. 50자 이상이면 정상입니다. 키 목록 화면의 가려진 키(`sk-cody-live-xxxx`)를 복사하면 글자 수가 짧게 나옵니다.
+- 교육장 Mac의 Python 3.9.6에서도 동작을 확인했습니다.
+- 시연이 끝나면 터미널을 닫습니다. 키도 함께 사라집니다.
+
+### 정상 출력 예시
+```
+[INFO] Git status 수집 완료: 1개 파일 변경 감지
+[INFO] Git diff 수집 완료: 9줄
+[INFO] AI API 요청 중... (model=claude-haiku-4, temperature=0.3, max_tokens=600)
+[INFO] AI API 호출 횟수: 1회
+[DONE] 초안 생성 완료 (검토 후 사용하세요)
+
+--- Commit Message ---
+docs: README에 시연용 한 줄 추가
+
+- README.md 끝에 시연용 텍스트 한 줄 추가
+```
